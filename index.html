@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Código</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    
+    <style>
+        body { 
+            background-color: #000000;
+            color: #f8fafc; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 40px; 
+            display: flex;
+            justify-content: center;
+        }
+        
+        .janela-editor { 
+            width: 100%; 
+            max-width: 1000px; 
+            background: #1e293b; 
+            border-radius: 10px; 
+            overflow: hidden; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); 
+            border: 1px solid #334155;
+        }
+        
+        /* O cabeçalho falso simulando um programa aberto */
+        .cabecalho { 
+            background: #0f172a; 
+            padding: 12px 20px; 
+            border-bottom: 1px solid #334155; 
+            display: flex; 
+            align-items: center; 
+        }
+        
+        .bolinhas { display: flex; gap: 8px; margin-right: 20px; }
+        .bolinha { height: 12px; width: 12px; border-radius: 50%; }
+        .vermelho { background-color: #ff5f56; }
+        .amarelo { background-color: #ffbd2e; }
+        .verde { background-color: #27c93f; }
+        
+        .nome-arquivo { 
+            color: #94a3b8; 
+            font-family: monospace; 
+            font-size: 14px;
+        }
+
+        /* Área onde o código fica */
+        pre { margin: 0; padding: 20px; }
+        code { 
+            font-family: 'Consolas', 'Courier New', monospace; 
+            font-size: 16px; 
+            line-height: 1.5; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="janela-editor">
+        <div class="cabecalho">
+            <div class="bolinhas">
+                <div class="bolinha vermelho"></div>
+                <div class="bolinha amarelo"></div>
+                <div class="bolinha verde"></div>
+            </div>
+            <span class="nome-arquivo">ProtocoloEnlace.exemplo</span>
+        </div>
+        
+        <pre><code class="language-java">
+ALGORITMO CSMA_CA_Transmissao(DataFrame)
+    MaxTentativas = 16
+    ContadorTentativas = 0
+    JanelaBackoff = 15
+
+    ENQUANTO ContadorTentativas < MaxTentativas FACA
+        ENQUANTO Canal estiver OCUPADO FACA
+            Esperar(PeriodoCurto)
+        FIM ENQUANTO
+        
+        Esperar(Duracao_IFS)
+        
+        SE Canal se tornar OCUPADO durante IFS ENTAO
+            CONTINUAR
+        FIM SE
+
+        TimerBackoff = NumeroAleatorioEntre(0, JanelaBackoff)
+
+        ENQUANTO TimerBackoff > 0 FACA
+            Esperar(TempoSlot)
+            SE Canal estiver LIVRE ENTAO
+                TimerBackoff = TimerBackoff - 1
+            SENAO
+                ENQUANTO Canal estiver OCUPADO FACA
+                    Esperar(PeriodoCurto)
+                FIM ENQUANTO
+                Esperar(Duracao_IFS)
+            FIM SE
+        FIM ENQUANTO
+
+        Transmitir(DataFrame)
+
+        Esperar(Duracao_Timeout_ACK)
+
+        SE ACK_Recebido ENTAO
+            RETORNAR "Transmissao Bem-Sucedida"
+        SENAO
+            ContadorTentativas = ContadorTentativas + 1
+            JanelaBackoff = Minimo((JanelaBackoff * 2) + 1, 1023)
+        FIM SE
+    FIM ENQUANTO
+
+    RETORNAR "Falha na Transmissao: Limite Maximo de Tentativas Excedido"
+FIM ALGORITMO
+</body>
+</html>
